@@ -678,6 +678,18 @@ export type components = {
      * @enum {string}
      */
     PublicRunStatus: "pending" | "running" | "suspended" | "completed" | "failed" | "cancelled";
+    /** @description A connected app a workflow uses and what it does there. */
+    RequiredIntegration: {
+      actions: {
+        description: string;
+        /** @enum {string} */
+        effect: "read" | "write";
+      }[];
+      provider: string;
+      providerId: string;
+      /** @description True when at least one action changes data in the connected app. */
+      writes: boolean;
+    };
     /**
      * @description External model provider a BYOK workflow expects the caller to configure.
      * @enum {string}
@@ -994,7 +1006,7 @@ export type components = {
       apiRunnableNow: boolean;
       credentialMode: components["schemas"]["CredentialMode"];
       description: string | null;
-      /** @description Estimated run price shown to the buyer. The final price is confirmed when the run starts and may differ slightly from older catalog data. USD amount as a JSON number with up to six decimal places. Preserve the documented precision and do not round intermediate calculations to two decimal places. */
+      /** @description Run price shown to the buyer. A run is charged the price in effect when it starts, so read this value again before a run rather than relying on a cached copy. USD amount as a JSON number with up to six decimal places. Preserve the documented precision and do not round intermediate calculations to two decimal places. */
       displayedRunPriceUsd: number | null;
       edgazeCode: string | null;
       exampleRequest: components["schemas"]["WorkflowExampleRunRequest"];
@@ -1004,12 +1016,14 @@ export type components = {
       inputSchema: components["schemas"]["WorkflowInputField"][];
       name: string;
       ownerHandle: string | null;
-      /** @description Version the caller is pinned to via a prior purchase, or `null` when they follow the active version. */
+      /** @description Always `null`: purchase pins are retired. Kept for compatibility. */
       pinnedVersionId: string | null;
-      /** @description Human-readable note on how this listing is priced. Present whenever `displayedRunPriceUsd` is a positive estimate; explains that settlement uses the live quote at run start. */
+      /** @description Human-readable note on how this listing is priced. Present whenever `displayedRunPriceUsd` is positive. */
       pricingExplanation: string | null;
       /** @description Web checkout page for this workflow, or `null` when it has no public listing. Purchasing is not available through the API; send a buyer here when `userAccess` is `purchase_required`. */
       purchaseUrl: string | null;
+      /** @description Connected apps the workflow uses, such as Google or Slack, with what it does in each in plain language. */
+      requiredIntegrations: components["schemas"]["RequiredIntegration"][];
       requiredProviders: components["schemas"]["RequiredProvider"][];
       responseShape: components["schemas"]["WorkflowRunResponseShape"];
       runModel: components["schemas"]["RunModel"];
@@ -1080,15 +1094,17 @@ export type components = {
       apiRunnableNow: boolean;
       credentialMode: components["schemas"]["CredentialMode"];
       description: string | null;
-      /** @description Estimated run price shown to the buyer. The final price is confirmed when the run starts and may differ slightly from older catalog data. USD amount as a JSON number with up to six decimal places. Preserve the documented precision and do not round intermediate calculations to two decimal places. */
+      /** @description Run price shown to the buyer. A run is charged the price in effect when it starts, so read this value again before a run rather than relying on a cached copy. USD amount as a JSON number with up to six decimal places. Preserve the documented precision and do not round intermediate calculations to two decimal places. */
       displayedRunPriceUsd: number | null;
       edgazeCode: string | null;
       /** Format: uuid */
       id: string;
       name: string;
       ownerHandle: string | null;
-      /** @description Human-readable note on how this listing is priced. Present whenever `displayedRunPriceUsd` is a positive estimate; explains that settlement uses the live quote at run start. */
+      /** @description Human-readable note on how this listing is priced. Present whenever `displayedRunPriceUsd` is positive. */
       pricingExplanation: string | null;
+      /** @description Connected apps the workflow uses, such as Google or Slack, with what it does in each in plain language. */
+      requiredIntegrations: components["schemas"]["RequiredIntegration"][];
       requiredProviders: components["schemas"]["RequiredProvider"][];
       runModel: components["schemas"]["RunModel"];
       runsCount: number | null;
